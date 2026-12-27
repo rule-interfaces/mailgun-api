@@ -82,6 +82,26 @@
         }
 
         @Test
+        func `copies and blind copies are posted in their own fields`() async throws {
+            let letter = try Email(
+                to: [Email.Address("person@example.com")],
+                from: Email.Address("support@example.com"),
+                cc: [Email.Address("copy@example.com")],
+                bcc: [Email.Address("blind@example.com")],
+                date: Self.date,
+                subject: "Copies",
+                body: .text("Hello.".utf8.map(Byte.init(bitPattern:)))
+            )
+            let seen = Seen()
+
+            try await Self.sender(200, into: seen).send(letter)
+
+            let body = Self.body(try #require(seen.requests.withLock { $0.first }))
+            #expect(body.contains(Self.field("cc", "copy@example.com")))
+            #expect(body.contains(Self.field("bcc", "blind@example.com")))
+        }
+
+        @Test
         func `an attachment in a multipart body is posted as a file`() async throws {
             var attachment = IETF.RFC.`2046`.BodyPart.Headers()
             attachment.contentDisposition = .attachment(filename: try IETF.RFC.`2183`.Filename("note.txt"))
