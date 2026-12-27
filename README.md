@@ -8,12 +8,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Install
 
-- `.package(url: "https://github.com/rule-interfaces/mailgun", branch: "main")`
-- `.product(name: "Mailgun", package: "mailgun")`
-- `.product(name: "Mailgun Arguments", package: "mailgun")`
-- `.product(name: "Mailgun HTTP Client", package: "mailgun")`, which needs `traits: ["HTTPClient"]` on the `.package` line
-- `.product(name: "Mailgun Sender", package: "mailgun")`
-- `.product(name: "Mailgun Test Support", package: "mailgun")`
+- `.package(url: "https://github.com/rule-interfaces/mailgun-api", branch: "main")`
+- `.product(name: "Mailgun", package: "mailgun-api")`
+- `.product(name: "Mailgun Arguments", package: "mailgun-api")`
+- `.product(name: "Mailgun HTTP Client", package: "mailgun-api")`, which needs `traits: ["HTTPClient"]` on the `.package` line
+- `.product(name: "Mailgun Sender", package: "mailgun-api")`
+- `.product(name: "Mailgun Test Support", package: "mailgun-api")`
 
 Module `Async` here has the same name as the one of vapor/core; to use both, write:
 
