@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension Mailgun.Forwarded {
     @Coded(nulls: .omitted)
-    @frozen public struct Stripped: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Stripped: JSON.Coded, Hashable {
         public var text: String?
         public var html: String?
 

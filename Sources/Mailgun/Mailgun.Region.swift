@@ -1,5 +1,5 @@
 extension Mailgun {
-    @frozen public enum Region: Hashable, Sendable, CaseIterable {
+    @frozen public enum Region: Hashable, CaseIterable {
         case us
         case eu
     }

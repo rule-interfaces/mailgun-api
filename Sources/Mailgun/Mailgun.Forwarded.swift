@@ -6,7 +6,7 @@ import Product_Macro
 extension Mailgun {
     @Coded(nulls: .omitted)
     @Memberwise
-    @frozen public struct Forwarded: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Forwarded: JSON.Coded, Hashable {
         public var recipient: Email.Address
         public var sender: Email.Address
         public var from: Email.Address?

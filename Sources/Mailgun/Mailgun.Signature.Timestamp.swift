@@ -1,7 +1,7 @@
 public import JSON
 
 extension Mailgun.Signature {
-    @frozen public struct Timestamp: RawRepresentable, Hashable, Sendable {
+    @frozen public struct Timestamp: RawRepresentable, Hashable {
         public let rawValue: String
 
         public init(rawValue: String) {

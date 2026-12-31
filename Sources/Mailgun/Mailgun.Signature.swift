@@ -6,7 +6,7 @@ public import JSON_Macros
 
 extension Mailgun {
     @Coded
-    @frozen public struct Signature: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Signature: JSON.Coded, Hashable {
         public var timestamp: Mailgun.Signature.Timestamp
         public var token: String
         public var signature: String
