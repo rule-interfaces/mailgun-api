@@ -71,12 +71,10 @@ extension Mailgun.Encoded.Fields {
     }
 
     public func serialize(_ output: borrowing Mailgun.Encoded<Value>, into buffer: inout Form.Node) throws(Form.Error) {
-        var bytes: [UInt8] = []
         do throws(JSON.Error) {
-            JSON.Encode.encode(try output.value.json.value, into: &bytes)
+            buffer = .value(try output.value.json.serialize())
         } catch {
             throw .invalid(path: [], value: "\(Value.self)", expected: "a value that has JSON")
         }
-        buffer = .value(String(decoding: bytes, as: UTF8.self))
     }
 }
