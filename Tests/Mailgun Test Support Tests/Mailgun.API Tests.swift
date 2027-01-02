@@ -37,11 +37,11 @@ extension `Mailgun.API Tests` {
     }
 
     static func body(_ request: HTTP.Router.Request) -> String {
-        String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self)
+        String(decoding: request.content ?? [], as: UTF8.self)
     }
 
     static func answer(_ text: String, status: IETF.RFC.`9110`.Status = .ok) -> HTTP.Router.Response {
-        HTTP.Router.Response(status: status, headers: [], content: text.utf8.map(Byte.init(bitPattern:)))
+        HTTP.Router.Response(status: status, headers: [], content: [Byte](utf8: text))
     }
 
     static func answering(_ text: String, status: IETF.RFC.`9110`.Status = .ok) -> Mailgun.API {
@@ -80,10 +80,10 @@ extension `Mailgun.API Tests` {
     func `each attachment and inline file is a part of its own, and they read back in order`() throws {
         var message = `Mailgun.API Tests`.message()
         message.attachment = [
-            .init(name: "one.txt", content: "First.".utf8.map(Byte.init(bitPattern:))),
-            .init(name: "two.txt", content: "Second.".utf8.map(Byte.init(bitPattern:))),
+            .init(name: "one.txt", content: [Byte](utf8: "First.")),
+            .init(name: "two.txt", content: [Byte](utf8: "Second.")),
         ]
-        message.inline = [.init(name: "logo.png", content: "PICTURE".utf8.map(Byte.init(bitPattern:)))]
+        message.inline = [.init(name: "logo.png", content: [Byte](utf8: "PICTURE"))]
         let call = Mailgun.API.Call.v3(.messages(domainName: "mg.example.com", message))
         let request = try Mailgun.API.router.request(for: call)
         let body = `Mailgun.API Tests`.body(request)
@@ -221,6 +221,25 @@ extension `Mailgun.API Tests` {
         #expect(validation.result == "deliverable")
         await #expect(throws: Mailgun.Failure.refused(Mailgun.Error(message: "Address not found in bounces table"), .notFound)) {
             _ = try await served.v3.bounces.get(domainName: "mg.example.com", address: "person@example.com")
+        }
+    }
+
+    @Test
+    func `an operation sent through the answer equals the implementation called directly`() async {
+        let held = Mailgun.API.holding(unsubscribes: [Mailgun.Unsubscribe(address: "person@example.com")])
+        let unsubscribes = Interface::Interface.Path<Mailgun.API, Mailgun.API>.root
+            .appending(Mailgun.API.Structure.v3.self)
+            .appending(Mailgun.API.V3.Structure.unsubscribes.self)
+
+        for address in ["person@example.com", "other@example.com"] {
+            #expect(
+                await Mailgun.API.Laws.answers(
+                    Mailgun.API.V3.Unsubscribes.Get.self,
+                    .init(domainName: "mg.example.com", address: address),
+                    at: unsubscribes,
+                    as: held
+                )
+            )
         }
     }
 

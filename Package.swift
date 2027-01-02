@@ -211,6 +211,7 @@ let package = Package(
             name: "Mailgun Tests",
             dependencies: [
                 .target(name: "Mailgun"),
+                .target(name: "Mailgun Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Email", package: "email"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),

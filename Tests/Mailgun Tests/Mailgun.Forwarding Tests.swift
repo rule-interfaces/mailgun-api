@@ -3,6 +3,7 @@ import Email
 import IETF_RFC_2104
 import IETF_RFC_4648
 import Mailgun
+import Mailgun_Test_Support
 import Testing
 
 @Suite
@@ -26,7 +27,7 @@ extension `Mailgun.Forwarding Tests` {
         #expect(request.method == .post)
         #expect(request.target.reference == "/forward")
         #expect(
-            String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self)
+            String(decoding: request.content ?? [], as: UTF8.self)
                 == "recipient=unsubscribe-1%40example.com&sender=person%40example.com&subject=Unsubscribe&timestamp=1529006854&token=t&signature=ff"
         )
         #expect(try Mailgun.Forwarding.router.call(for: request) == call)
@@ -39,7 +40,7 @@ extension `Mailgun.Forwarding Tests` {
             "Content-Type=multipart%2Falternative&Date=Fri%2C+21+Oct+2011+11%3A02%3A55+GMT&From=Person+%3Cperson%40example.com%3E"
             + "&attachment-count=0&body-plain=&message-headers=%5B%5D&recipient=unsubscribe-1%40example.com"
             + "&sender=person%40example.com&signature=ff&subject=Unsubscribe&timestamp=1529006854&token=t"
-        request.content = posted.utf8.map(Byte.init(bitPattern:))
+        request.content = [Byte](utf8: posted)
 
         guard case .forward(let forwarded) = try Mailgun.Forwarding.router.call(for: request) else {
             Issue.record("not a forward")
@@ -49,5 +50,17 @@ extension `Mailgun.Forwarding Tests` {
         #expect(forwarded.sender == (try Email.Address("person@example.com")))
         #expect(forwarded.text?.isEmpty == true)
         #expect(forwarded.signature == Mailgun.Signature(timestamp: "1529006854", token: "t", signature: "ff"))
+    }
+
+    @Test
+    func `a forward sent through the answer is refused as the implementation refuses it`() async throws {
+        let forwarding = Mailgun.Forwarding(forward: { message throws(Mailgun.Failure) in
+            guard message.subject == "Unsubscribe" else { throw .refused(Mailgun.Error(message: "Not an unsubscribe"), .notFound) }
+        })
+        var other = try Self.forwarded()
+        other.subject = "Hello"
+
+        #expect(await Mailgun.Forwarding.Laws.answers(try Self.forwarded(), as: forwarding))
+        #expect(await Mailgun.Forwarding.Laws.answers(other, as: forwarding))
     }
 }
